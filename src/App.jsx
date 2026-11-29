@@ -7,7 +7,7 @@ import BookingModal from './components/BookingModal';
 import Toast from './components/toast';
 import HomePage from './pages/homepage';
 import ShopPage from './pages/shoppage';
-import PetCategoryPage from './pages/PetCategoryPage';
+import SearchPage from './pages/SearchPage';
 import ServicesPage from './pages/servicespage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
 import HistoryPage from './pages/historypage';
@@ -15,12 +15,15 @@ import './App.css';
 
 export default function App() {
   const [activePage, setActivePage] = useState('home');
-  const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
   const [shopCategory, setShopCategory] = useState('all');
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [bookingModal, setBookingModal] = useState({ open: false, serviceId: 'spa' });
   const [cart, setCart] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [bookings, setBookings] = useState([]);
   const [toast, setToast] = useState({ message: '', type: 'success' });
 
   const showToast = (message, type = 'success') => {
@@ -28,17 +31,24 @@ export default function App() {
     setTimeout(() => setToast({ message: '', type: 'success' }), 3000);
   };
 
-  const navigateTo = (page) => {
+  const navigateTo = (page, category = 'all') => {
     setActivePage(page);
-    if (page === 'shop') setShopCategory('all');
+    if (page === 'shop') {
+      setShopCategory(category || 'all');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSearchChange = (value) => {
-    setSearch(value);
-    if (activePage !== 'shop') {
-      setActivePage('shop');
-    }
+  const handleSearchSubmit = (keyword) => {
+    const clean = keyword.trim();
+    if (!clean) return;
+    setSubmittedSearch(clean);
+    setActivePage('search');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+const handleEmptySearch = () => {
+    showToast('Bạn muốn tìm sản phẩm hay dịch vụ spa nào? Hãy nhập từ khóa nhé!', 'info');
   };
 
   const addToCart = (product, variant) => {
@@ -59,6 +69,7 @@ export default function App() {
           variantLabel: variant.label,
           price: variant.price,
           emoji: product.emoji,
+          image: product.image || '',
           qty: 1,
         },
       ];
@@ -82,10 +93,16 @@ export default function App() {
     );
   };
 
-  const handleCheckoutSuccess = (summaryMessage) => {
+  const handleOrderCreated = (newOrder, summaryMessage) => {
+    setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
     setCartOpen(false);
     showToast(summaryMessage || 'Đặt hàng thành công!', 'success');
+  };
+
+  const handleBookingCreated = (newBooking, successMessage) => {
+    setBookings((prev) => [newBooking, ...prev]);
+    showToast(successMessage || 'Đặt lịch thành công!', 'success');
   };
 
   const openBookingDialog = (serviceId = 'spa') => {
@@ -109,8 +126,10 @@ export default function App() {
       <Header
         activePage={activePage}
         onNavigate={navigateTo}
-        search={search}
-        onSearchChange={handleSearchChange}
+        search={searchInput}
+        onSearchChange={setSearchInput}
+        onSearchSubmit={handleSearchSubmit}
+        onEmptySearch={handleEmptySearch}
         totalItems={totalItems}
         onOpenCart={() => setCartOpen(true)}
       />
@@ -125,8 +144,13 @@ export default function App() {
 
       {activePage === 'shop' && (
         <ShopPage
-          search={search}
-          onSearchChange={setSearch}
+          search=""
+          onSearchChange={(val) => {
+            setSearchInput(val);
+            if (val.trim()) {
+              handleSearchSubmit(val);
+            }
+          }}
           category={shopCategory}
           onCategoryChange={setShopCategory}
           onNavigateHome={() => navigateTo('home')}
@@ -134,19 +158,13 @@ export default function App() {
         />
       )}
 
-      {activePage === 'dog' && (
-        <PetCategoryPage
-          petType="dog"
+      {activePage === 'search' && (
+        <SearchPage
+          query={submittedSearch}
+          onSearchSubmit={handleSearchSubmit}
           onNavigate={navigateTo}
           onSelectProduct={handleSelectProduct}
-        />
-      )}
-
-      {activePage === 'cat' && (
-        <PetCategoryPage
-          petType="cat"
-          onNavigate={navigateTo}
-          onSelectProduct={handleSelectProduct}
+          onOpenBooking={openBookingDialog}
         />
       )}
 
@@ -175,6 +193,10 @@ export default function App() {
 
       {activePage === 'history' && (
         <HistoryPage
+          orders={orders}
+          bookings={bookings}
+          onDeleteOrder={(id) => setOrders((prev) => prev.filter((o) => o.id !== id))}
+          onDeleteBooking={(id) => setBookings((prev) => prev.filter((b) => b.id !== id))}
           onNavigate={navigateTo}
           onShowToast={showToast}
         />
@@ -193,7 +215,7 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         cart={cart}
         onUpdateQty={handleUpdateQty}
-        onCheckoutSuccess={handleCheckoutSuccess}
+        onOrderCreated={handleOrderCreated}
         onShowError={(errMsg) => showToast(errMsg, 'error')}
       />
 
@@ -201,7 +223,7 @@ export default function App() {
         isOpen={bookingModal.open}
         onClose={() => setBookingModal((prev) => ({ ...prev, open: false }))}
         defaultServiceId={bookingModal.serviceId}
-        onSuccess={(msg) => showToast(msg, 'success')}
+        onBookingCreated={handleBookingCreated}
         onError={(errMsg) => showToast(errMsg, 'error')}
       />
 

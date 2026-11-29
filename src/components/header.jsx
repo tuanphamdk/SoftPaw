@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { SERVICES } from '../data/storedata';
 
 export default function Header({
@@ -6,11 +6,15 @@ export default function Header({
   onNavigate,
   search,
   onSearchChange,
+  onSearchSubmit,
+  onEmptySearch,
   totalItems,
   onOpenCart,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
+  const desktopInputRef = useRef(null);
+  const mobileInputRef = useRef(null);
 
   const go = (page) => {
     setMobileMenuOpen(false);
@@ -18,7 +22,23 @@ export default function Header({
     onNavigate(page);
   };
 
-  const isProductActive = ['shop', 'dog', 'cat'].includes(activePage);
+  const handleFormSubmit = (e, isMobile = false) => {
+    e.preventDefault();
+    if (!search.trim()) {
+      if (isMobile) {
+        mobileInputRef.current?.focus();
+      } else {
+        desktopInputRef.current?.focus();
+      }
+      onEmptySearch?.();
+      return;
+    }
+    setMobileMenuOpen(false);
+    setOpenDropdown(null);
+    onSearchSubmit(search.trim());
+  };
+
+  const isProductActive = activePage === 'shop';
   const isServiceActive = ['services', 'service-standard', 'service-spa'].includes(activePage);
 
   return (
@@ -42,17 +62,22 @@ export default function Header({
           </button>
         </div>
 
-        <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2">
+        <form
+          onSubmit={(e) => handleFormSubmit(e, false)}
+          className="hidden md:flex flex-1 max-w-2xl items-center gap-2"
+        >
           <div className="relative flex-1">
             <input
+              ref={desktopInputRef}
               type="text"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Tìm kiếm sản phẩm, thức ăn, chuồng, dịch vụ tại đây..."
+              placeholder="Tìm kiếm sản phẩm, thức ăn, dịch vụ spa..."
               className="w-full pl-5 pr-10 py-2.5 rounded-full bg-white text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm shadow-xs"
             />
             {search && (
               <button
+                type="button"
                 onClick={() => onSearchChange('')}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-sm cursor-pointer"
               >
@@ -61,7 +86,7 @@ export default function Header({
             )}
           </div>
           <button
-            onClick={() => go('shop')}
+            type="submit"
             className="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-amber-200 transition cursor-pointer"
             aria-label="Tìm kiếm"
           >
@@ -70,7 +95,7 @@ export default function Header({
               <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
             </svg>
           </button>
-        </div>
+        </form>
 
         <div className="flex items-center gap-3">
           <button
@@ -100,25 +125,36 @@ export default function Header({
         </div>
       </div>
 
-      <div className="md:hidden px-4 pb-3">
-        <div className="relative">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Tìm kiếm sản phẩm tại đây..."
-            className="w-full pl-4 pr-9 py-2 rounded-full bg-white text-stone-800 placeholder-stone-400 text-sm focus:outline-none"
-          />
-          {search && (
-            <button
-              onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm"
-            >
-              ✕
-            </button>
-          )}
+      <form onSubmit={(e) => handleFormSubmit(e, true)} className="md:hidden px-4 pb-3">
+        <div className="relative flex items-center gap-2">
+          <div className="relative flex-1">
+            <input
+              ref={mobileInputRef}
+              type="text"
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Tìm sản phẩm hoặc dịch vụ spa..."
+              className="w-full pl-4 pr-9 py-2 rounded-full bg-white text-stone-800 placeholder-stone-400 text-sm focus:outline-none"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-amber-200 shrink-0"
+            aria-label="Tìm kiếm"
+          >
+            🔍
+          </button>
         </div>
-      </div>
+      </form>
 
       <nav className="hidden md:block border-t border-white/10">
         <div className="w-full px-4 sm:px-8 lg:px-14 flex items-center justify-center gap-9 h-11 text-sm font-semibold">
@@ -133,52 +169,16 @@ export default function Header({
             Trang chủ
           </button>
 
-          <div
-            className="relative h-full flex items-center"
-            onMouseEnter={() => setOpenDropdown('products')}
-            onMouseLeave={() => setOpenDropdown(null)}
+          <button
+            onClick={() => go('shop')}
+            className={`h-full px-2 border-b-2 transition cursor-pointer ${
+              isProductActive
+                ? 'border-amber-300 text-amber-200'
+                : 'border-transparent text-white/95 hover:text-amber-100'
+            }`}
           >
-            <button
-              onClick={() => go('shop')}
-              className={`h-full px-2 border-b-2 flex items-center gap-1.5 transition cursor-pointer ${
-                isProductActive
-                  ? 'border-amber-300 text-amber-200'
-                  : 'border-transparent text-white/95 hover:text-amber-100'
-              }`}
-            >
-              <span>Sản phẩm</span>
-              <span className="text-[10px] opacity-80">⌄</span>
-            </button>
-
-            {openDropdown === 'products' && (
-              <div className="absolute left-0 top-full w-64 bg-white text-stone-800 rounded-2xl shadow-xl border border-stone-100 py-2.5 z-40">
-                <button
-                  onClick={() => go('dog')}
-                  className="w-full px-4 py-2.5 text-left hover:bg-[#f4efe8] flex items-center gap-3 transition cursor-pointer"
-                >
-                  <span className="w-9 h-9 rounded-xl bg-[#f4efe8] flex items-center justify-center text-lg">
-                    🐶
-                  </span>
-                  <div>
-                    <div className="font-bold text-sm text-[#143d2b]">Đồ cho chó</div>
-                    <div className="text-[11px] text-stone-500">Đồ ăn, chuồng quây, sữa tắm</div>
-                  </div>
-                </button>
-                <button
-                  onClick={() => go('cat')}
-                  className="w-full px-4 py-2.5 text-left hover:bg-[#f4efe8] flex items-center gap-3 transition cursor-pointer"
-                >
-                  <span className="w-9 h-9 rounded-xl bg-[#f4efe8] flex items-center justify-center text-lg">
-                    🐱
-                  </span>
-                  <div>
-                    <div className="font-bold text-sm text-[#143d2b]">Đồ cho mèo</div>
-                    <div className="text-[11px] text-stone-500">Pate, hạt, cát vệ sinh, nhà đệm</div>
-                  </div>
-                </button>
-              </div>
-            )}
-          </div>
+            Sản phẩm
+          </button>
 
           <div
             className="relative h-full flex items-center"
@@ -251,22 +251,8 @@ export default function Header({
                 activePage === 'shop' ? 'bg-[#f4efe8] text-[#143d2b]' : 'text-stone-700'
               }`}
             >
-              Sản phẩm (Tất cả)
+              Sản phẩm
             </button>
-            <div className="pl-4 mt-1 space-y-1">
-              <button
-                onClick={() => go('dog')}
-                className="block w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:bg-[#f4efe8]"
-              >
-                🐶 Đồ cho chó
-              </button>
-              <button
-                onClick={() => go('cat')}
-                className="block w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:bg-[#f4efe8]"
-              >
-                🐱 Đồ cho mèo
-              </button>
-            </div>
           </div>
 
           <div className="border-t border-stone-100 pt-2">

@@ -1,21 +1,18 @@
 import { useState, useEffect } from 'react';
 import { SERVICES } from '../data/storedata';
 
-const API_BASE = 'http://localhost:4000/api';
-
 export default function BookingModal({
   isOpen,
   onClose,
   defaultServiceId = 'spa',
-  onSuccess,
+  onBookingCreated,
   onError,
 }) {
-  const [submitting, setSubmitting] = useState(false);
   const [booking, setBooking] = useState({
     ownerName: '',
     phone: '',
     petType: 'Chó',
-    weightRange: 'Dưới 5 kg',
+    weightRange: 'Thú cưng < 5kg',
     serviceId: defaultServiceId,
     date: '',
     timeSlot: '09:30',
@@ -31,6 +28,11 @@ export default function BookingModal({
   }, [defaultServiceId, isOpen]);
 
   if (!isOpen) return null;
+
+  const currentService = SERVICES.find((s) => s.id === booking.serviceId) || SERVICES[0];
+  const matchedTier =
+    currentService?.pricingTiers?.find((t) => t.label === booking.weightRange) ||
+    currentService?.pricingTiers?.[0];
 
   const handleFieldChange = (field, value) => {
     setBooking((prev) => ({ ...prev, [field]: value }));
@@ -61,7 +63,7 @@ export default function BookingModal({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     if (!validateBooking()) {
@@ -71,50 +73,39 @@ export default function BookingModal({
       return;
     }
 
-    const chosen = SERVICES.find((s) => s.id === booking.serviceId);
-    setSubmitting(true);
-    try {
-      const res = await fetch(`${API_BASE}/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...booking,
-          ownerName: booking.ownerName.trim(),
-          phone: booking.phone.replace(/\s+/g, ''),
-          serviceName: chosen?.name || 'Gói dịch vụ chăm sóc',
-          note: booking.note.trim(),
-        }),
-      });
+    const serviceName = currentService?.name || 'Gói dịch vụ chăm sóc';
+    const priceText = matchedTier
+      ? `${matchedTier.price.toLocaleString('vi-VN')}₫/${matchedTier.unit}`
+      : currentService?.priceFrom || '';
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Không lưu được lịch hẹn.');
-      }
+    const newBooking = {
+      id: 'BK-' + Date.now(),
+      createdAt: new Date().toLocaleString('vi-VN'),
+      ...booking,
+      ownerName: booking.ownerName.trim(),
+      phone: booking.phone.replace(/\s+/g, ''),
+      serviceName,
+      estimatedPrice: priceText,
+      note: booking.note.trim(),
+      status: 'Đã đặt lịch',
+    };
 
-      onSuccess(
-        `Đã đặt lịch "${data.serviceName}" ngày ${data.date} (${data.timeSlot})!`
-      );
-      setBooking({
-        ownerName: '',
-        phone: '',
-        petType: 'Chó',
-        weightRange: 'Dưới 5 kg',
-        serviceId: defaultServiceId || 'spa',
-        date: '',
-        timeSlot: '09:30',
-        note: '',
-      });
-      setErrors({});
-      onClose();
-    } catch (err) {
-      if (onError) {
-        onError(
-          err.message || 'Không kết nối được backend. Hãy kiểm tra node server.js đang chạy.'
-        );
-      }
-    } finally {
-      setSubmitting(false);
-    }
+    onBookingCreated(
+      newBooking,
+      `Đã đặt lịch "${serviceName}" (${booking.weightRange}) ngày ${newBooking.date} (${newBooking.timeSlot})!`
+    );
+    setBooking({
+      ownerName: '',
+      phone: '',
+      petType: 'Chó',
+      weightRange: 'Thú cưng < 5kg',
+      serviceId: defaultServiceId || 'spa',
+      date: '',
+      timeSlot: '09:30',
+      note: '',
+    });
+    setErrors({});
+    onClose();
   };
 
   return (
@@ -195,7 +186,7 @@ export default function BookingModal({
             >
               {SERVICES.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} (từ {s.priceFrom})
+                  {s.name} ({s.duration} • từ {s.priceFrom})
                 </option>
               ))}
             </select>
@@ -224,13 +215,22 @@ export default function BookingModal({
                 onChange={(e) => handleFieldChange('weightRange', e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#143d2b]"
               >
-                <option value="Dưới 5 kg">Dưới 5 kg</option>
-                <option value="5 – 10 kg">5 – 10 kg</option>
-                <option value="10 – 20 kg">10 – 20 kg</option>
-                <option value="Trên 20 kg">Trên 20 kg</option>
+                <option value="Thú cưng < 5kg">Thú cưng &lt; 5kg</option>
+                <option value="Thú cưng ≥ 5kg">Thú cưng ≥ 5kg</option>
               </select>
             </div>
           </div>
+
+          {matchedTier && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#faf8f5] border border-[#e6d5c1] flex items-center justify-between text-xs">
+              <span className="text-stone-600">
+                Đơn giá áp dụng ({matchedTier.label}):
+              </span>
+              <span className="font-extrabold text-[#9a5b28]">
+                {matchedTier.price.toLocaleString('vi-VN')}₫ / {matchedTier.unit}
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -294,10 +294,9 @@ export default function BookingModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
-              className="flex-2 py-2.5 px-5 rounded-xl bg-[#143d2b] hover:bg-[#1f543c] disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
+              className="flex-2 py-2.5 px-5 rounded-xl bg-[#143d2b] hover:bg-[#1f543c] text-white font-bold text-sm cursor-pointer"
             >
-              {submitting ? 'Đang lưu...' : 'Xác nhận đặt hẹn'}
+              Xác nhận đặt hẹn
             </button>
           </div>
         </form>

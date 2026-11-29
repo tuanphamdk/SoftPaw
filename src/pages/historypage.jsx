@@ -1,57 +1,24 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { formatVND } from '../data/storedata';
 
-const API_BASE = 'http://localhost:4000/api';
-
-export default function HistoryPage({ onNavigate, onShowToast }) {
+export default function HistoryPage({
+  orders = [],
+  bookings = [],
+  onDeleteOrder,
+  onDeleteBooking,
+  onNavigate,
+  onShowToast,
+}) {
   const [tab, setTab] = useState('orders');
-  const [orders, setOrders] = useState([]);
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState('');
 
-  const fetchHistory = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const res = await fetch(`${API_BASE}/history`);
-      if (!res.ok) throw new Error('Không thể tải dữ liệu từ backend');
-      const data = await res.json();
-      setOrders(Array.isArray(data.orders) ? data.orders : []);
-      setBookings(Array.isArray(data.bookings) ? data.bookings : []);
-    } catch {
-      setErrorMsg(
-        'Chưa kết nối được tới Backend (http://localhost:4000). Hãy kiểm tra cửa sổ chạy node server.js.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchHistory();
-  }, [fetchHistory]);
-
-  const handleDeleteOrder = async (id) => {
-    try {
-      const res = await fetch(`${API_BASE}/orders/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error();
-      setOrders((prev) => prev.filter((item) => item.id !== id));
-      onShowToast('Đã xóa đơn hàng khỏi lịch sử.', 'success');
-    } catch {
-      onShowToast('Không xóa được đơn hàng.', 'error');
-    }
+  const handleRemoveOrder = (id) => {
+    onDeleteOrder(id);
+    onShowToast('Đã xóa đơn hàng khỏi danh sách phiên này.', 'success');
   };
 
-  const handleDeleteBooking = async (id) => {
-    try {
-      const res = await fetch(`${API_BASE}/bookings/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error();
-      setBookings((prev) => prev.filter((item) => item.id !== id));
-      onShowToast('Đã xóa lịch dịch vụ khỏi lịch sử.', 'success');
-    } catch {
-      onShowToast('Không xóa được lịch dịch vụ.', 'error');
-    }
+  const handleRemoveBooking = (id) => {
+    onDeleteBooking(id);
+    onShowToast('Đã xóa lịch dịch vụ khỏi danh sách phiên này.', 'success');
   };
 
   return (
@@ -67,22 +34,13 @@ export default function HistoryPage({ onNavigate, onShowToast }) {
           / <span className="text-[#143d2b] font-semibold">Lịch sử đơn hàng & Dịch vụ</span>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#143d2b]">
-              Lịch sử đã đặt
-            </h1>
-            <p className="text-xs sm:text-sm text-stone-500 mt-1">
-              Dữ liệu lưu trên backend (backend/db.json) — tải lại trang vẫn còn nguyên.
-            </p>
-          </div>
-
-          <button
-            onClick={fetchHistory}
-            className="self-start sm:self-auto px-4 py-2 rounded-full border border-[#e6d5c1] bg-[#faf8f5] hover:bg-[#f4efe8] text-xs sm:text-sm font-bold text-[#9a5b28] transition cursor-pointer"
-          >
-            🔄 Tải lại dữ liệu
-          </button>
+        <div className="mb-6">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#143d2b]">
+            Lịch sử đã đặt
+          </h1>
+          <p className="text-xs sm:text-sm text-stone-500 mt-1">
+            Danh sách trong phiên làm việc hiện tại — tải lại trang sẽ làm mới lại.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5 mb-6">
@@ -108,25 +66,13 @@ export default function HistoryPage({ onNavigate, onShowToast }) {
           </button>
         </div>
 
-        {loading && (
-          <div className="bg-[#faf8f5] rounded-3xl border border-stone-200/80 p-8 text-center text-sm text-stone-500">
-            Đang tải dữ liệu từ backend...
-          </div>
-        )}
-
-        {!loading && errorMsg && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-5 text-sm">
-            ⚠️ {errorMsg}
-          </div>
-        )}
-
-        {!loading && !errorMsg && tab === 'orders' && (
+        {tab === 'orders' ? (
           <div className="space-y-4">
             {orders.length === 0 ? (
               <div className="bg-[#faf8f5] rounded-3xl border border-stone-200/80 p-10 text-center">
                 <div className="text-4xl mb-2">📦</div>
                 <p className="text-sm font-semibold text-stone-700">
-                  Chưa có đơn hàng nào được lưu.
+                  Chưa có đơn hàng nào trong phiên này.
                 </p>
                 <button
                   onClick={() => onNavigate('shop')}
@@ -151,7 +97,7 @@ export default function HistoryPage({ onNavigate, onShowToast }) {
                         {order.status}
                       </span>
                       <button
-                        onClick={() => handleDeleteOrder(order.id)}
+                        onClick={() => handleRemoveOrder(order.id)}
                         className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
                       >
                         Xóa
@@ -204,15 +150,13 @@ export default function HistoryPage({ onNavigate, onShowToast }) {
               ))
             )}
           </div>
-        )}
-
-        {!loading && !errorMsg && tab === 'bookings' && (
+        ) : (
           <div className="space-y-4">
             {bookings.length === 0 ? (
               <div className="bg-[#faf8f5] rounded-3xl border border-stone-200/80 p-10 text-center">
                 <div className="text-4xl mb-2">🛁</div>
                 <p className="text-sm font-semibold text-stone-700">
-                  Chưa có lịch dịch vụ nào được đặt.
+                  Chưa có lịch dịch vụ nào trong phiên này.
                 </p>
                 <button
                   onClick={() => onNavigate('services')}
@@ -239,7 +183,7 @@ export default function HistoryPage({ onNavigate, onShowToast }) {
                         {bk.status}
                       </span>
                       <button
-                        onClick={() => handleDeleteBooking(bk.id)}
+                        onClick={() => handleRemoveBooking(bk.id)}
                         className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
                       >
                         Xóa

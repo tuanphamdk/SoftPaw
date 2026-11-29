@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { PRODUCTS, SERVICES, SELLING_CATEGORIES } from '../data/storedata';
 import ProductCard from '../components/productcard';
+
+const HERO_IMAGE = '/Images/hero-banner.jpg';
 
 export default function HomePage({
   onNavigate,
   onSelectProduct,
   onOpenBooking,
 }) {
+  const [heroImgError, setHeroImgError] = useState(false);
   const featuredProducts = PRODUCTS.filter((p) => p.featured);
 
   return (
@@ -29,7 +33,7 @@ export default function HomePage({
 
             <div className="flex flex-wrap items-center gap-3.5">
               <button
-                onClick={() => onNavigate('shop')}
+                onClick={() => onNavigate('shop', 'all')}
                 className="px-6 py-3 rounded-full bg-[#143d2b] hover:bg-[#1f543c] text-white font-bold text-sm flex items-center gap-2 shadow-sm transition cursor-pointer"
               >
                 <span>🛒</span>
@@ -47,50 +51,22 @@ export default function HomePage({
           </div>
 
           <div className="w-full">
-            <div className="w-full rounded-tl-[4.5rem] rounded-tr-[2.5rem] rounded-br-[4.5rem] rounded-bl-2xl border-[10px] border-[#f4efe8] bg-white p-6 sm:p-8 shadow-xs">
-              <div className="grid grid-cols-2 gap-4">
-                <div
-                  onClick={() => onNavigate('dog')}
-                  className="bg-[#faf8f5] hover:bg-[#f4efe8] border border-stone-100 rounded-3xl p-5 text-center transition cursor-pointer group"
-                >
-                  <div className="text-5xl mb-2.5 group-hover:scale-110 transition-transform">
-                    🐶
-                  </div>
-                  <div className="font-extrabold text-sm sm:text-base text-[#143d2b]">
-                    Siêu thị cho Cún
-                  </div>
-                  <div className="text-xs text-stone-500 mt-1">
-                    Hạt, xương gặm, chuồng quây
-                  </div>
-                </div>
-
-                <div
-                  onClick={() => onNavigate('cat')}
-                  className="bg-[#faf8f5] hover:bg-[#f4efe8] border border-stone-100 rounded-3xl p-5 text-center transition cursor-pointer group"
-                >
-                  <div className="text-5xl mb-2.5 group-hover:scale-110 transition-transform">
-                    🐱
-                  </div>
-                  <div className="font-extrabold text-sm sm:text-base text-[#143d2b]">
-                    Siêu thị cho Mèo
-                  </div>
-                  <div className="text-xs text-stone-500 mt-1">
-                    Pate, cát vón, nhà đệm êm
+            <div className="w-full aspect-[4/3] rounded-tl-[4.5rem] rounded-tr-[2.5rem] rounded-br-[4.5rem] rounded-bl-2xl border-[10px] border-[#f4efe8] bg-[#faf8f5] overflow-hidden shadow-xs flex items-center justify-center">
+              {!heroImgError ? (
+                <img
+                  src={HERO_IMAGE}
+                  alt="Pet Mart - Chăm sóc thú cưng"
+                  onError={() => setHeroImgError(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="text-center p-6">
+                  <div className="text-6xl mb-2">🐾</div>
+                  <div className="text-sm font-bold text-[#143d2b]">
+                    Đặt ảnh vào public{HERO_IMAGE}
                   </div>
                 </div>
-
-                <div className="col-span-2 bg-[#143d2b] text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider text-amber-200 font-bold">
-                      Chăm sóc tận tâm
-                    </div>
-                    <div className="font-bold text-xs sm:text-sm mt-0.5">
-                      100% sản phẩm chính hãng • Quy trình Spa nhẹ nhàng cho bé
-                    </div>
-                  </div>
-                  <span className="text-3xl shrink-0">🐾</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -104,11 +80,11 @@ export default function HomePage({
                 Chúng tôi bán những gì?
               </h2>
               <p className="text-xs sm:text-sm text-stone-500 mt-1">
-                Chọn nhanh danh mục đồ dùng cho chó, mèo hoặc gói dịch vụ chăm sóc
+                Chọn nhanh danh mục thức ăn, đồ dùng vệ sinh hoặc gói dịch vụ chăm sóc
               </p>
             </div>
             <button
-              onClick={() => onNavigate('shop')}
+              onClick={() => onNavigate('shop', 'all')}
               className="self-start sm:self-auto px-5 py-2 rounded-full bg-white border-2 border-[#e6d5c1] text-[#9a5b28] hover:bg-[#faf8f5] text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               Xem tất cả →
@@ -119,7 +95,7 @@ export default function HomePage({
             {SELLING_CATEGORIES.map((item) => (
               <div
                 key={item.title}
-                onClick={() => onNavigate(item.targetPage)}
+                onClick={() => onNavigate(item.targetPage, item.targetCategory)}
                 className="bg-white rounded-3xl border border-stone-200/90 p-5 hover:border-[#143d2b] hover:shadow-md transition cursor-pointer flex flex-col justify-between"
               >
                 <div>
@@ -152,7 +128,7 @@ export default function HomePage({
               </h2>
             </div>
             <button
-              onClick={() => onNavigate('shop')}
+              onClick={() => onNavigate('shop', 'all')}
               className="px-4 py-2 rounded-full bg-white hover:bg-[#faf8f5] text-[#143d2b] border border-[#e6d5c1] text-xs sm:text-sm font-bold transition cursor-pointer"
             >
               Xem tất cả ({PRODUCTS.length}) →

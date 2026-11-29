@@ -2,19 +2,17 @@ import { useState, useEffect } from 'react';
 import { formatVND } from '../data/storedata';
 
 const PICKUP_STORE_ADDRESS = '124 Trần Duy Hưng, Cầu Giấy, Hà Nội';
-const API_BASE = 'http://localhost:4000/api';
 
 export default function CartDrawer({
   isOpen,
   onClose,
   cart,
   onUpdateQty,
-  onCheckoutSuccess,
+  onOrderCreated,
   onShowError,
 }) {
   const [showCheckoutForm, setShowCheckoutForm] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState('delivery');
-  const [submitting, setSubmitting] = useState(false);
   const [customer, setCustomer] = useState({
     fullName: '',
     phone: '',
@@ -64,7 +62,7 @@ export default function CartDrawer({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleConfirmOrder = async (e) => {
+  const handleConfirmOrder = (e) => {
     e.preventDefault();
 
     if (!validateForm()) {
@@ -74,45 +72,35 @@ export default function CartDrawer({
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const res = await fetch(`${API_BASE}/orders`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: customer.fullName.trim(),
-          phone: customer.phone.replace(/\s+/g, ''),
-          deliveryMethod,
-          address: deliveryMethod === 'delivery' ? customer.address.trim() : PICKUP_STORE_ADDRESS,
-          note: customer.note.trim(),
-          items: cart,
-          totalPrice,
-        }),
-      });
+    const cleanName = customer.fullName.trim();
+    const cleanAddress =
+      deliveryMethod === 'pickup' ? PICKUP_STORE_ADDRESS : customer.address.trim();
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Không lưu được đơn hàng.');
-      }
-
-      const summary =
+    const newOrder = {
+      id: 'ORD-' + Date.now(),
+      createdAt: new Date().toLocaleString('vi-VN'),
+      fullName: cleanName,
+      phone: customer.phone.replace(/\s+/g, ''),
+      deliveryMethod,
+      address:
         deliveryMethod === 'pickup'
-          ? `Đặt hàng thành công (${data.id})! Tự đến lấy tại ${PICKUP_STORE_ADDRESS}.`
-          : `Đặt hàng thành công (${data.id})! Giao tới ${customer.address.trim()}.`;
+          ? `${PICKUP_STORE_ADDRESS} (Tự đến lấy)`
+          : cleanAddress,
+      note: customer.note.trim(),
+      items: cart,
+      totalPrice,
+      status: 'Đã ghi nhận',
+    };
 
-      onCheckoutSuccess(summary);
-      setCustomer({ fullName: '', phone: '', address: '', note: '' });
-      setErrors({});
-      setShowCheckoutForm(false);
-    } catch (err) {
-      if (onShowError) {
-        onShowError(
-          err.message || 'Không kết nối được backend. Hãy kiểm tra node server.js đang chạy.'
-        );
-      }
-    } finally {
-      setSubmitting(false);
-    }
+    const summary =
+      deliveryMethod === 'pickup'
+        ? `Đặt hàng thành công (${newOrder.id})! Tự đến lấy tại ${PICKUP_STORE_ADDRESS}.`
+        : `Đặt hàng thành công (${newOrder.id})! Giao tới ${cleanAddress}.`;
+
+    onOrderCreated(newOrder, summary);
+    setCustomer({ fullName: '', phone: '', address: '', note: '' });
+    setErrors({});
+    setShowCheckoutForm(false);
   };
 
   return (
@@ -141,7 +129,18 @@ export default function CartDrawer({
                   key={item.key}
                   className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/90 bg-white"
                 >
-                  <span className="text-3xl">{item.emoji}</span>
+                  <div className="w-14 h-14 rounded-xl bg-[#faf8f5] border border-stone-200/80 flex items-center justify-center overflow-hidden shrink-0">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-3xl">{item.emoji}</span>
+                    )}
+                  </div>
+
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-semibold text-stone-800 truncate">
                       {item.name}
@@ -311,12 +310,9 @@ export default function CartDrawer({
                     </button>
                     <button
                       type="submit"
-                      disabled={submitting}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#143d2b] hover:bg-[#1f543c] disabled:opacity-60 text-white text-xs sm:text-sm font-bold cursor-pointer"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#143d2b] hover:bg-[#1f543c] text-white text-xs sm:text-sm font-bold cursor-pointer"
                     >
-                      {submitting
-                        ? 'Đang lưu...'
-                        : `Xác nhận đặt hàng (${formatVND(totalPrice)})`}
+                      Xác nhận đặt hàng ({formatVND(totalPrice)})
                     </button>
                   </div>
                 </form>
