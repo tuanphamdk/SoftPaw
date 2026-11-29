@@ -47,7 +47,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-const handleEmptySearch = () => {
+  const handleEmptySearch = () => {
     showToast('Bạn muốn tìm sản phẩm hay dịch vụ spa nào? Hãy nhập từ khóa nhé!', 'info');
   };
 
@@ -115,7 +115,7 @@ const handleEmptySearch = () => {
     <div className="min-h-screen w-full bg-white text-stone-800 flex flex-col">
       <div className="w-full bg-[#0d291c] text-amber-100 text-xs py-1.5 px-4 sm:px-8 lg:px-14">
         <div className="w-full flex items-center justify-between">
-          <span>🐾 Pet Mart - Siêu thị thú cưng & Spa chăm sóc chuyên nghiệp</span>
+          <span>🐾 SoftPaw - Siêu thị thú cưng & Spa chăm sóc chuyên nghiệp</span>
           <div className="hidden sm:flex items-center gap-4">
             <span>Hotline: 1900 2100</span>
             <span>Miễn phí giao hàng đơn từ 300.000₫</span>

@@ -18,7 +18,7 @@ export default function HomePage({
         <div className="w-full px-4 sm:px-8 lg:px-14 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div>
             <span className="inline-block bg-[#f4efe8] text-[#9a5b28] text-xs sm:text-sm font-bold px-4 py-1.5 rounded-xl mb-4">
-              Pet Mart - Cửa Hàng Thú Cưng & Siêu Thị Chó Mèo
+              SoftPaw - Cửa Hàng Thú Cưng & Siêu Thị Chó Mèo
             </span>
 
             <h1 className="text-2xl sm:text-4xl lg:text-[44px] font-extrabold text-[#143d2b] leading-[1.16] tracking-tight mb-4">
@@ -26,7 +26,7 @@ export default function HomePage({
             </h1>
 
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed mb-7 max-w-2xl">
-              Hệ thống <strong>cửa hàng thú cưng</strong> (pet shop) với đầy đủ thức ăn,
+              Hệ thống <strong>cửa hàng thú cưng</strong> (SoftPaw) với đầy đủ thức ăn,
               chuồng nệm, phụ kiện đồ dùng và dịch vụ tắm spa chăm sóc chất lượng, giúp bạn
               nuôi dưỡng chó mèo khỏe mạnh, vui vẻ mỗi ngày với sản phẩm chính hãng.
             </p>
@@ -55,7 +55,7 @@ export default function HomePage({
               {!heroImgError ? (
                 <img
                   src={HERO_IMAGE}
-                  alt="Pet Mart - Chăm sóc thú cưng"
+                  alt="SoftPaw - Chăm sóc thú cưng"
                   onError={() => setHeroImgError(true)}
                   className="w-full h-full object-cover"
                 />
@@ -152,7 +152,7 @@ export default function HomePage({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <span className="inline-block bg-[#f4efe8] text-[#9a5b28] text-xs font-bold px-3.5 py-1 rounded-full mb-2">
-                Pet Spa & Grooming
+                SoftPaw Spa & Grooming
               </span>
               <h2 className="text-xl sm:text-3xl font-extrabold text-[#143d2b]">
                 Dịch vụ của chúng tôi

@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react';
 import { SERVICES } from '../data/storedata';
 
+const LOGO_IMAGE = '/Images/logo.png';
+
 export default function Header({
   activePage,
   onNavigate,
@@ -54,10 +56,15 @@ export default function Header({
           </button>
           <button
             onClick={() => go('home')}
-            className="flex items-center gap-2 text-left cursor-pointer"
+            className="flex items-center cursor-pointer shrink-0 group"
+            aria-label="Trang chủ SoftPaw"
           >
-            <span className="font-black text-xl sm:text-2xl tracking-wider text-white">
-              PET MART
+            <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-[#e6d5c1] shadow-sm overflow-hidden flex items-center justify-center group-hover:scale-105 transition-transform">
+              <img
+                src={LOGO_IMAGE}
+                alt="Logo SoftPaw"
+                className="w-full h-full object-cover"
+              />
             </span>
           </button>
         </div>

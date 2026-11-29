@@ -1,63 +1,61 @@
 export default function Footer({ onNavigate }) {
   return (
-    <footer className="bg-[#143d2b] text-amber-50 text-xs mt-12">
-      <div className="w-full px-4 sm:px-8 lg:px-14 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
+    <footer className="w-full bg-[#143d2b] text-white mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-14 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs sm:text-sm">
         <div>
-          <div className="text-white font-black text-lg tracking-wider mb-2">
-            🐾 PET MART
+          <div className="font-black text-lg tracking-wider text-amber-200 mb-2">
+            SOFTPAW
           </div>
-          <p className="text-amber-100/80 leading-relaxed">
-            Hệ thống cửa hàng thức ăn, chuồng phụ kiện và dịch vụ Spa chăm sóc thú cưng tiêu chuẩn.
+          <p className="text-white/80 leading-relaxed">
+            Cửa hàng sản phẩm và dịch vụ tắm spa chăm sóc chó mèo tận tâm, an toàn và tiện lợi.
           </p>
         </div>
+
         <div>
-          <div className="text-white font-bold text-sm mb-2.5">Sản phẩm</div>
-          <ul className="space-y-2 text-amber-100/80">
-            <li>
-              <button onClick={() => onNavigate('shop')} className="hover:text-white cursor-pointer">
-                Tất cả sản phẩm
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('dog')} className="hover:text-white cursor-pointer">
-                Đồ dùng cho Chó
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('cat')} className="hover:text-white cursor-pointer">
-                Đồ dùng cho Mèo
-              </button>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <div className="text-white font-bold text-sm mb-2.5">Dịch vụ & Tiện ích</div>
-          <ul className="space-y-2 text-amber-100/80">
+          <div className="font-bold text-amber-200 mb-2.5">Điều hướng nhanh</div>
+          <ul className="space-y-1.5 text-white/85">
             <li>
               <button
-                onClick={() => onNavigate('service-standard')}
-                className="hover:text-white cursor-pointer"
+                onClick={() => onNavigate('home')}
+                className="hover:text-amber-200 cursor-pointer"
               >
-                Gói Tắm vệ sinh tiêu chuẩn
+                Trang chủ
               </button>
             </li>
             <li>
               <button
-                onClick={() => onNavigate('service-spa')}
-                className="hover:text-white cursor-pointer"
+                onClick={() => onNavigate('shop', 'all')}
+                className="hover:text-amber-200 cursor-pointer"
               >
-                Gói Spa thư giãn nhẹ
+                Sản phẩm
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => onNavigate('services')}
+                className="hover:text-amber-200 cursor-pointer"
+              >
+                Dịch vụ Spa &amp; Tắm
               </button>
             </li>
             <li>
               <button
                 onClick={() => onNavigate('history')}
-                className="hover:text-white cursor-pointer"
+                className="hover:text-amber-200 cursor-pointer"
               >
-                Tra cứu lịch sử đơn & dịch vụ
+                Lịch sử đặt
               </button>
             </li>
           </ul>
+        </div>
+
+        <div>
+          <div className="font-bold text-amber-200 mb-2.5">Liên hệ &amp; Cửa hàng</div>
+          <p className="text-white/85">Địa chỉ: 124 Trần Duy Hưng, Cầu Giấy, Hà Nội</p>
+          <p className="text-white/85 mt-1">Hotline: 1900 2100</p>
+          <p className="text-white/70 text-xs mt-3">
+            © {new Date().getFullYear()} SoftPaw. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
