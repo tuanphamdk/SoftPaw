@@ -51,7 +51,9 @@ export default function Footer({ onNavigate }) {
 
         <div>
           <div className="font-bold text-amber-200 mb-2.5">Liên hệ &amp; Cửa hàng</div>
-          <p className="text-white/85">Địa chỉ: 124 Trần Duy Hưng, Cầu Giấy, Hà Nội</p>
+          <p className="text-white/85">
+            Địa chỉ: Số 68 Phố Miêu Nha, Phường Tây Mỗ, Quận Nam Từ Liêm, Hà Nội.
+          </p>
           <p className="text-white/85 mt-1">Hotline: 1900 2100</p>
           <p className="text-white/70 text-xs mt-3">
             © {new Date().getFullYear()} SoftPaw. All rights reserved.

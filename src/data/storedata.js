@@ -2,6 +2,13 @@ export function formatVND(amount) {
   return Number(amount || 0).toLocaleString('vi-VN') + '₫';
 }
 
+export function resolveAssetUrl(path) {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  const cleanPath = path.replace(/^\/+/, '');
+  return `${import.meta.env.BASE_URL}${cleanPath}`;
+}
+
 export const PRODUCT_CATEGORIES = [
   { id: 'all', label: 'Tất cả sản phẩm', emoji: '🛍️' },
   { id: 'food', label: 'Thức ăn & Dinh dưỡng', emoji: '🍖' },
@@ -90,7 +97,7 @@ export const PRODUCTS = [
     unit: 'Túi',
     discount: 0,
     emoji: '🌱',
-    image: '/Images/daunanh.jpg',
+    image: 'Images/daunanh.jpg',
     color: 'from-emerald-50 to-teal-100',
     description:
       'Túi 2.5kg. Vón cục nhanh, khử mùi tốt, ít bụi và tan trong nước nên xả thẳng bồn cầu tiện lợi.',
@@ -105,7 +112,7 @@ export const PRODUCTS = [
     unit: 'Túi',
     discount: 0,
     emoji: '🪨',
-    image: '/Images/datsetvoncuc.jpg',
+    image: 'Images/datsetvoncuc.jpg',
     color: 'from-stone-100 to-amber-100',
     description:
       'Túi 5kg. Hạt bentonite tự nhiên thấm hút tức thì, khóa mùi hiệu quả và tiết kiệm chi phí.',
@@ -120,7 +127,7 @@ export const PRODUCTS = [
     unit: 'Túi',
     discount: 0,
     emoji: '🐱',
-    image: '/Images/hatkho.jpg',
+    image: 'Images/hatkho.jpg',
     color: 'from-amber-50 to-orange-100',
     description:
       'Túi 1.5kg. Dinh dưỡng cân bằng giúp dễ tiêu hóa, giảm mùi phân và hỗ trợ lông bóng mượt.',
@@ -135,7 +142,7 @@ export const PRODUCTS = [
     unit: 'Lon',
     discount: 0,
     emoji: '🍗',
-    image: '/Images/patechoviga.jpg',
+    image: 'Images/patechoviga.jpg',
     color: 'from-orange-50 to-amber-100',
     description:
       'Lon 400g. Thịt gà xay nhuyễn đậm vị, giàu đạm và độ ẩm, kích thích cún ăn ngon miệng.',
@@ -150,7 +157,7 @@ export const PRODUCTS = [
     unit: 'Lon',
     discount: 0,
     emoji: '🐟',
-    image: '/Images/patemeovicathu.jpg',
+    image: 'Images/patemeovicathu.jpg',
     color: 'from-sky-50 to-cyan-100',
     description:
       'Lon 400g. Cá thu giàu Omega-3 và Taurine, bổ sung nước và hỗ trợ sáng mắt, khỏe tim cho mèo.',
@@ -165,7 +172,7 @@ export const PRODUCTS = [
     unit: 'Túi',
     discount: 0,
     emoji: '🥫',
-    image: '/Images/patedinhduong.jpg',
+    image: 'Images/patedinhduong.jpg',
     color: 'from-rose-50 to-amber-100',
     description:
       'Kết cấu mềm mịn giàu vitamin thiết yếu, dễ hấp thu và giúp tăng cường đề kháng.',
@@ -180,7 +187,7 @@ export const PRODUCTS = [
     unit: 'Gói',
     discount: 0,
     emoji: '🍤',
-    image: '/Images/supthuong.jpg',
+    image: 'Images/supthuong.jpg',
     color: 'from-pink-50 to-rose-100',
     description:
       'Gói 4 thanh (4 × 14g). Sốt kem Nhật Bản thơm ngậy, bổ sung nước và dưỡng chất, tiện dùng khi huấn luyện hoặc trộn hạt.',
@@ -195,7 +202,7 @@ export const PRODUCTS = [
     unit: 'Gói',
     discount: 0,
     emoji: '🐠',
-    image: '/Images/supthuongcangu.jpg',
+    image: 'Images/supthuongcangu.jpg',
     color: 'from-cyan-50 to-teal-100',
     description:
       'Gói 4 thanh (4 × 15g). Súp cá ngừ nguyên chất ít béo, giàu đạm tự nhiên, dễ tiêu hóa cho mèo.',
@@ -210,7 +217,7 @@ export const PRODUCTS = [
     unit: 'Chiếc',
     discount: 0,
     emoji: '🛏️',
-    image: '/Images/nem.jpg',
+    image: 'Images/nem.jpg',
     color: 'from-amber-100 to-stone-100',
     description:
       '1 Chiếc (Size M/L). Vải mềm thoáng khí, ruột bông đàn hồi chống xẹp lún, mang lại giấc ngủ êm ái.',
@@ -225,7 +232,7 @@ export const PRODUCTS = [
     unit: 'Chiếc',
     discount: 0,
     emoji: '🚽',
-    image: '/Images/chuongcho.jpg',
+    image: 'Images/chuongcho.jpg',
     color: 'from-teal-50 to-emerald-100',
     description:
       '1 Chiếc (kèm xẻng xúc). Nhựa PP bền đẹp, thiết kế thành cao chống văng cát ra sàn và dễ cọ rửa.',
@@ -240,7 +247,7 @@ export const PRODUCTS = [
     unit: 'Chiếc',
     discount: 0,
     emoji: '🪮',
-    image: '/Images/luocchai.jpg',
+    image: 'Images/luocchai.jpg',
     color: 'from-emerald-50 to-lime-100',
     description:
       '1 Chiếc (Nhựa ABS & thép chống gỉ, đầu răng bọc silicon). Lược cải tiến với đầu răng bo tròn êm ái massage da bé, cùng nút bấm một chạm đẩy lông thừa cực nhanh và dễ dàng vệ sinh.',
@@ -255,7 +262,7 @@ export const PRODUCTS = [
     unit: 'Chiếc',
     discount: 0,
     emoji: '🧻',
-    image: '/Images/conlan.jpg',
+    image: 'Images/conlan.jpg',
     color: 'from-stone-100 to-orange-50',
     description:
       '1 Chiếc (lõi 60 lớp dính). Keo dính siêu bám giúp làm sạch nhanh lông thú cưng trên quần áo, sofa và chăn ga.',
@@ -270,7 +277,7 @@ export const PRODUCTS = [
     unit: 'Chai',
     discount: 0,
     emoji: '🧴',
-    image: '/Images/suatamkho.jpg',
+    image: 'Images/suatamkho.jpg',
     color: 'from-lime-50 to-emerald-100',
     description:
       'Chai 200ml. Làm sạch và khử mùi tức thì không cần dùng nước, an toàn khi trời lạnh hoặc bé đang ốm.',
@@ -285,7 +292,7 @@ export const PRODUCTS = [
     unit: 'Chiếc',
     discount: 0,
     emoji: '🦴',
-    image: '/Images/dochoigamsachrang.jpg',
+    image: 'Images/dochoigamsachrang.jpg',
     color: 'from-yellow-50 to-amber-100',
     description:
       '1 Chiếc. Gai mềm đàn hồi giúp làm sạch mảng bám, massage nướu và giảm thói quen cắn phá đồ.',
@@ -300,7 +307,7 @@ export const PRODUCTS = [
     unit: 'Túi',
     discount: 0,
     emoji: '🟩',
-    image: '/Images/mienglotvesinhcho.jpg',
+    image: 'Images/mienglotvesinhcho.jpg',
     color: 'from-teal-50 to-green-100',
     description:
       'Túi 50 miếng (45 × 60cm). Cấu tạo 5 lớp siêu thấm hút, chống tràn và khóa mùi hôi, giữ sàn nhà luôn khô thoáng.',

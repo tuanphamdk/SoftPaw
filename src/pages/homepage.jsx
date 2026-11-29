@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { PRODUCTS, SERVICES, SELLING_CATEGORIES } from '../data/storedata';
 import ProductCard from '../components/productcard';
 
-const HERO_IMAGE = '/Images/hero-banner.jpg';
-
 export default function HomePage({
   onNavigate,
   onSelectProduct,
@@ -11,6 +9,7 @@ export default function HomePage({
 }) {
   const [heroImgError, setHeroImgError] = useState(false);
   const featuredProducts = PRODUCTS.filter((p) => p.featured);
+  const heroImageSrc = `${import.meta.env.BASE_URL}Images/hero-banner.jpg`;
 
   return (
     <main className="w-full flex-1 bg-white">
@@ -54,7 +53,7 @@ export default function HomePage({
             <div className="w-full aspect-[4/3] rounded-tl-[4.5rem] rounded-tr-[2.5rem] rounded-br-[4.5rem] rounded-bl-2xl border-[10px] border-[#f4efe8] bg-[#faf8f5] overflow-hidden shadow-xs flex items-center justify-center">
               {!heroImgError ? (
                 <img
-                  src={HERO_IMAGE}
+                  src={heroImageSrc}
                   alt="SoftPaw - Chăm sóc thú cưng"
                   onError={() => setHeroImgError(true)}
                   className="w-full h-full object-cover"
@@ -63,7 +62,7 @@ export default function HomePage({
                 <div className="text-center p-6">
                   <div className="text-6xl mb-2">🐾</div>
                   <div className="text-sm font-bold text-[#143d2b]">
-                    Đặt ảnh vào public{HERO_IMAGE}
+                    Đặt ảnh vào public/Images/hero-banner.jpg
                   </div>
                 </div>
               )}

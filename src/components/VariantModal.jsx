@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { formatVND } from '../data/storedata';
+import { formatVND, resolveAssetUrl } from '../data/storedata';
 
 export default function VariantModal({ product, onClose, onAddToCart }) {
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -13,7 +13,8 @@ export default function VariantModal({ product, onClose, onAddToCart }) {
   if (!product) return null;
 
   const currentVariant = product.variants[selectedIdx] || product.variants[0];
-  const showRealImage = Boolean(product.image) && !imgError;
+  const imageSrc = resolveAssetUrl(product.image);
+  const showRealImage = Boolean(imageSrc) && !imgError;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
@@ -25,7 +26,7 @@ export default function VariantModal({ product, onClose, onAddToCart }) {
             >
               {showRealImage ? (
                 <img
-                  src={product.image}
+                  src={imageSrc}
                   alt={product.name}
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover"

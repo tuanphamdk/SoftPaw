@@ -227,23 +227,6 @@ export default function App() {
         onError={(errMsg) => showToast(errMsg, 'error')}
       />
 
-      <div className="fixed bottom-5 right-4 z-40 flex flex-col gap-3">
-        <button
-          onClick={() => showToast('Hotline tư vấn & đặt hàng: 1900 2100', 'success')}
-          title="Gọi Hotline 1900 2100"
-          className="w-12 h-12 rounded-full bg-[#9a5b28] hover:bg-[#7d471c] text-white shadow-lg flex items-center justify-center text-xl transition hover:scale-105 cursor-pointer"
-        >
-          📞
-        </button>
-        <button
-          onClick={() => openBookingDialog('spa')}
-          title="Đặt lịch Spa & Tư vấn nhanh"
-          className="w-12 h-12 rounded-full bg-[#143d2b] hover:bg-[#1f543c] text-white shadow-lg flex items-center justify-center text-xl transition hover:scale-105 cursor-pointer"
-        >
-          💬
-        </button>
-      </div>
-
       <Toast message={toast.message} type={toast.type} />
     </div>
   );

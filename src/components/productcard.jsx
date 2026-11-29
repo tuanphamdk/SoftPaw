@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { formatVND } from '../data/storedata';
+import { formatVND, resolveAssetUrl } from '../data/storedata';
 
 export default function ProductCard({ product, onSelectProduct }) {
   const [imgError, setImgError] = useState(false);
@@ -11,7 +11,8 @@ export default function ProductCard({ product, onSelectProduct }) {
   const minPrice = product.variants[0].price;
   const maxPrice = product.variants[product.variants.length - 1].price;
   const hasRange = product.variants.length > 1 && minPrice !== maxPrice;
-  const showRealImage = Boolean(product.image) && !imgError;
+  const imageSrc = resolveAssetUrl(product.image);
+  const showRealImage = Boolean(imageSrc) && !imgError;
 
   return (
     <div className="bg-white rounded-3xl border border-stone-200/90 overflow-hidden flex flex-col hover:border-[#9a5b28] hover:shadow-md transition group">
@@ -22,7 +23,7 @@ export default function ProductCard({ product, onSelectProduct }) {
       >
         {showRealImage ? (
           <img
-            src={product.image}
+            src={imageSrc}
             alt={product.name}
             loading="lazy"
             onError={() => setImgError(true)}

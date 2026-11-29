@@ -1,8 +1,6 @@
 import { useState, useRef } from 'react';
 import { SERVICES } from '../data/storedata';
 
-const LOGO_IMAGE = '/Images/logo.png';
-
 export default function Header({
   activePage,
   onNavigate,
@@ -61,7 +59,7 @@ export default function Header({
           >
             <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-[#e6d5c1] shadow-sm overflow-hidden flex items-center justify-center group-hover:scale-105 transition-transform">
               <img
-                src={LOGO_IMAGE}
+                src={`${import.meta.env.BASE_URL}Images/logo.png`}
                 alt="Logo SoftPaw"
                 className="w-full h-full object-cover"
               />

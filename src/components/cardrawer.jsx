@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { formatVND } from '../data/storedata';
+import { formatVND, resolveAssetUrl } from '../data/storedata';
 
-const PICKUP_STORE_ADDRESS = '124 Trần Duy Hưng, Cầu Giấy, Hà Nội';
+const PICKUP_STORE_ADDRESS = 'Số 68 Phố Miêu Nha, Phường Tây Mỗ, Quận Nam Từ Liêm, Hà Nội.';
 
 export default function CartDrawer({
   isOpen,
@@ -124,49 +124,52 @@ export default function CartDrawer({
             </div>
           ) : (
             <>
-              {cart.map((item) => (
-                <div
-                  key={item.key}
-                  className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/90 bg-white"
-                >
-                  <div className="w-14 h-14 rounded-xl bg-[#faf8f5] border border-stone-200/80 flex items-center justify-center overflow-hidden shrink-0">
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="text-3xl">{item.emoji}</span>
-                    )}
-                  </div>
+              {cart.map((item) => {
+                const itemImg = resolveAssetUrl(item.image);
+                return (
+                  <div
+                    key={item.key}
+                    className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/90 bg-white"
+                  >
+                    <div className="w-14 h-14 rounded-xl bg-[#faf8f5] border border-stone-200/80 flex items-center justify-center overflow-hidden shrink-0">
+                      {itemImg ? (
+                        <img
+                          src={itemImg}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-3xl">{item.emoji}</span>
+                      )}
+                    </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-semibold text-stone-800 truncate">
-                      {item.name}
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-semibold text-stone-800 truncate">
+                        {item.name}
+                      </div>
+                      <div className="text-[11px] text-stone-500">{item.variantLabel}</div>
+                      <div className="text-sm font-extrabold text-[#143d2b] mt-0.5">
+                        {formatVND(item.price * item.qty)}
+                      </div>
                     </div>
-                    <div className="text-[11px] text-stone-500">{item.variantLabel}</div>
-                    <div className="text-sm font-extrabold text-[#143d2b] mt-0.5">
-                      {formatVND(item.price * item.qty)}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => onUpdateQty(item.key, -1)}
+                        className="w-7 h-7 rounded-lg border border-stone-300 flex items-center justify-center text-sm font-bold cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <span className="w-6 text-center text-xs font-semibold">{item.qty}</span>
+                      <button
+                        onClick={() => onUpdateQty(item.key, 1)}
+                        className="w-7 h-7 rounded-lg border border-stone-300 flex items-center justify-center text-sm font-bold cursor-pointer"
+                      >
+                        +
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      onClick={() => onUpdateQty(item.key, -1)}
-                      className="w-7 h-7 rounded-lg border border-stone-300 flex items-center justify-center text-sm font-bold cursor-pointer"
-                    >
-                      -
-                    </button>
-                    <span className="w-6 text-center text-xs font-semibold">{item.qty}</span>
-                    <button
-                      onClick={() => onUpdateQty(item.key, 1)}
-                      className="w-7 h-7 rounded-lg border border-stone-300 flex items-center justify-center text-sm font-bold cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
 
               {showCheckoutForm && (
                 <form

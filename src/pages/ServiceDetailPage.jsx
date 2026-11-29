@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react';
 import { SERVICES } from '../data/storedata';
 
-const SERVICE_IMAGES = {
-  standard: '/Images/service-standard.jpg',
-  spa: '/Images/service-spa.jpg',
-};
-
 export default function ServiceDetailPage({
   serviceId = 'spa',
   onNavigate,
@@ -13,7 +8,11 @@ export default function ServiceDetailPage({
 }) {
   const [imgError, setImgError] = useState(false);
   const service = SERVICES.find((s) => s.id === serviceId) || SERVICES[0];
-  const heroImage = SERVICE_IMAGES[service.id] || '';
+
+  const heroImageSrc =
+    service.id === 'standard'
+      ? `${import.meta.env.BASE_URL}Images/service-standard.jpg`
+      : `${import.meta.env.BASE_URL}Images/service-spa.jpg`;
 
   useEffect(() => {
     setImgError(false);
@@ -39,7 +38,6 @@ export default function ServiceDetailPage({
           / <span className="text-[#143d2b] font-semibold">{service.name}</span>
         </div>
 
-        {/* Khối Hero đầu trang: bên trái thông tin gói, bên phải khung ảnh bo góc viền kem */}
         <div className="bg-[#faf8f5] border border-stone-200/80 rounded-3xl p-6 sm:p-8 mb-6 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
           <div>
             <span className="inline-block bg-[#f4efe8] text-[#9a5b28] text-xs font-bold px-3 py-1 rounded-full mb-2.5">
@@ -69,9 +67,9 @@ export default function ServiceDetailPage({
 
           <div className="w-full">
             <div className="w-full aspect-[4/3] rounded-tl-[4rem] rounded-tr-[2rem] rounded-br-[4rem] rounded-bl-2xl border-[10px] border-[#f4efe8] bg-white overflow-hidden shadow-xs flex items-center justify-center">
-              {heroImage && !imgError ? (
+              {!imgError ? (
                 <img
-                  src={heroImage}
+                  src={heroImageSrc}
                   alt={service.name}
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover"
@@ -79,11 +77,9 @@ export default function ServiceDetailPage({
               ) : (
                 <div className="text-center p-6">
                   <div className="text-6xl mb-2">{service.emoji}</div>
-                  {heroImage && (
-                    <div className="text-xs font-bold text-[#143d2b]">
-                      Đặt ảnh vào public{heroImage}
-                    </div>
-                  )}
+                  <div className="text-xs font-bold text-[#143d2b]">
+                    Đặt ảnh vào public/Images/service-{service.id}.jpg
+                  </div>
                 </div>
               )}
             </div>
