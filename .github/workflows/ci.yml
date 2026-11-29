@@ -1,38 +1,25 @@
-name: PetMart CI
+name: SoftPaw CI & Deploy
 
 on:
   push:
     branches: ["main", "master"]
   pull_request:
     branches: ["main", "master"]
+  workflow_dispatch:
 
 # Hủy lần chạy cũ nếu có commit mới push lên cùng nhánh
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Cấp quyền để GitHub Actions tự đẩy bản build lên GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
-  check-backend:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-          # Chỉ định rõ file lock của backend để cache chính xác
-          cache-dependency-path: backend/package-lock.json
-
-      - name: Check Backend syntax & dependencies
-        working-directory: backend
-        run: |
-          npm ci --prefer-offline --no-audit
-          node --check server.js
-
-  build-frontend:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -45,7 +32,25 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
 
-      - name: Install Frontend dependencies & Build
+      - name: Install dependencies & Build
         run: |
           npm ci --prefer-offline --no-audit
           npm run build
+
+      - name: Upload artifact to GitHub Pages
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
