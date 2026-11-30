@@ -40,10 +40,6 @@ export default function ProductCard({ product, onSelectProduct }) {
             -{product.discount}%
           </span>
         )}
-
-        <span className="absolute bottom-2.5 left-3 bg-white/95 text-[#143d2b] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-          {product.brand}
-        </span>
       </div>
 
       <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">

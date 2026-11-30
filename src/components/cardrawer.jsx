@@ -220,7 +220,7 @@ export default function CartDrawer({
                       type="text"
                       value={customer.fullName}
                       onChange={(e) => handleFieldChange('fullName', e.target.value)}
-                      placeholder="Ví dụ: Phạm Minh Tuấn"
+                      placeholder="Ví dụ: Nguyen Van A"
                       className={`w-full px-3 py-2 rounded-xl border bg-white text-xs sm:text-sm focus:outline-none ${
                         errors.fullName
                           ? 'border-red-500 ring-1 ring-red-200'

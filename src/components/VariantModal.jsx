@@ -36,9 +36,6 @@ export default function VariantModal({ product, onClose, onAddToCart }) {
               )}
             </span>
             <div className="min-w-0">
-              <div className="text-[11px] font-bold text-[#9a5b28] uppercase">
-                {product.brand}
-              </div>
               <h3 className="font-bold text-sm sm:text-base text-stone-800 leading-snug">
                 {product.name}
               </h3>
